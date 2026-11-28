@@ -12,6 +12,10 @@ what the code does and why, not its lineage or version history, unless that hist
 information (a bug that was tried and rejected, an error number confirmed by testing, etc. — see the
 distinction below).
 
+## Start with the scan tool
+
+`python C:\Github\tools\secret_scan.py <repo> --name <private name> ...`, then again with `--history`. It covers keys, tokens, password-like literals, personal data and the known dev passwords, which a grep for names does not. It reads no binary files, and it cannot know a private name you do not pass: take the names from memory and the private `CLAUDE.md`. Report what is only in history separately from what is in the current files.
+
 ## What to search for
 
 Run a broad, case-insensitive search across the whole repo, excluding build output and `.git`:
@@ -113,6 +117,8 @@ test suite to confirm the edits (which are almost always comment/doc-only) didn'
 compiles or is asserted on.
 
 ## Make the scan a test
+
+Check which file extensions the test reads: scripts (`.py`, `.js`) are easy to leave out, and then a machine or login name in a verification script passes.
 
 A one-off search is forgotten; a test is not. CodeGenNew has `LeftoverNamesTests`: it walks the repository (skipping `bin`, `obj`, `.git`, `.claude`, `node_modules`, `Output`), reads every text file and fails with the file and the match for each forbidden pattern (former project names, the dev machine, personal folders, a dev password, the dev login). Write each pattern as concatenated pieces (`"Time" + "Entry"`) so the test file does not match itself, and add a second test that the walk really covers templates, the readme and the test project (a skipped folder name that is too broad would otherwise hide everything).
 

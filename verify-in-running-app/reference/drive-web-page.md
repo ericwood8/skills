@@ -16,6 +16,12 @@ Read this when: you click through a React, Angular or Blazor page with the brows
 - **`form.querySelector(':invalid')` returns the `<fieldset>` around an invalid input** (a fieldset matches `:invalid` too); read `form.checkValidity()` and the input itself (`querySelectorAll('input:invalid')`) when the check names the field.
 - **Test the add path with every required field of the parent**, not only the child: a blank required field elsewhere refuses the Submit, which looks like a failed save until `checkValidity()` says so.
 
+## A Save that sends nothing (WebKit, or a browser you only have in CI)
+
+- **WebKit on Linux keeps a stale `:invalid` mark on a cleared date box:** `validity.valid` is true, no flag is set, the message is empty, yet `matches(':invalid')` is true and the form silently does not submit. `setCustomValidity('')` removes the mark. Pages with `noValidate` (and Angular `ngSubmit` forms) never see it; a Blazor `EditForm` does. Playwright's Windows WebKit has no date box at all, so it cannot reproduce this.
+- **When a browser fails only in CI,** make the failing check report the evidence in its one message: `validity` (the flags and `valid`), `matches(':invalid')`, `outerHTML` of invalid fields, the requests sent and console errors. Add an experiment that tries the suspected fix and reports the outcome, without letting the check pass. Remove both once the cause is fixed.
+- A CI job with `continue-on-error` can fail while the run shows as passed: open the job.
+
 ## Blazor in the browser pane
 
 - **Blazor in the browser pane:** set a value with the native setter and dispatch `input` and `change` (an `InputSelect` and `InputNumber` bind on `change`), click with `.click()`, wait about a second, then read the rows back from the SQLite file with Python.
