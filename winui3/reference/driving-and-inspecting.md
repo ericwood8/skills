@@ -24,3 +24,12 @@ When a default-template assumption fails, search the SDK's own `generic.xaml` in
 ## See a screen
 
 - **See a screen:** open it with UI Automation (a navigation item is `SelectionItemPattern`, a button `InvokePattern`; the list page's Edit button opens the detail dialog), then save the window to a PNG with `System.Drawing` `Graphics.CopyFromScreen` over the window's `BoundingRectangle` and open the file with the Read tool. A dialog is not a child of the main window's element tree in a stale handle: find the window again by process id after it opens.
+
+## A NumberBox, a flyout and a menu count (found driving a generated shop window)
+
+- **A NumberBox commits on focus loss, so `ValuePattern.SetValue` on its inner Edit shows the text but raises no `ValueChanged`.** Set it through the Spinner element instead: `$spin.GetCurrentPattern([RangeValuePattern]::Pattern).SetValue(5)` changes `Value` and the handler runs. Find the boxes with `Find-Type 'Spinner'` and the name of the box.
+- **Two boxes of the same name (the toolbar's and a flyout's) come back in tree order, which differs between WinUI3 and Uno** (the flyout's is the last in WinUI3 and the second in Uno, the first one having an empty `BoundingRectangle` there). Set each in turn and watch which text changes, or compare `BoundingRectangle`; never assume the index.
+- **A flyout is part of the main window's tree while it is open**, so `List-Names` after `Invoke-El` on its button shows its text blocks. Read a TextBlock's text through its `Name`; a multi-line text comes back as one string, so split it on newlines before matching a line.
+- **A ContentDialog from an action (an add to the cart) blocks the next click until its OK button is invoked**: `Invoke-El (Find-Name 'OK')`, then read the page again. In Uno the dialog is not a `Window: <title>` element, so search by the text of its message.
+- **A NavigationView item's name carries a count appended to its content** (`Shopping Cart (2)`): list the `ListItem` names again after each action; the menu is part of the main window.
+- **Do not rely on `SendKeys` to leave a box**: `SetFocus` on a button, or the RangeValue route above.
