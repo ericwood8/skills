@@ -26,6 +26,7 @@ Each table row is a mistake that was made: what was written, what to write, and 
 | A grid that shows "whatever keys the row has" | Keep only the child table's real columns | Navigation properties arrive as keys (`customer: null`); see `paging-and-grids` (codegen-t4-templates `reference/`) |
 | An `/api/<plural>` route or page path guessed per page | The generator's pluralizer must equal the C# base class's plural rule; page paths are kebab-case of the table name (`paging-and-grids` (codegen-t4-templates `reference/`)) | Route names are a contract with the API |
 | A grid or form that adds or edits a row and shows `row.employee?.name` | Set the related object after the save (`row.employee = list.find(...)`) | The API returns the row without navigation properties, so the column stays blank until a reload |
+| `value={row.notes}` on an input or textarea for a nullable column | `value={row.notes ?? ''}` | The API sends `null`; React warns ``value` prop on `input` should not be null`` and the box stops being controlled |
 
 - Required marks (red `*`, marked control, Save stays enabled) and the control to use per field type (check box, radio buttons, drop-down, number box): the `ui-conventions` skill, sections 7 and 12.
 - Menu with a hamburger: `useState(() => localStorage.getItem('menuOpen') !== 'false')`, wrap storage in try/catch, `.app.menu-closed { grid-template-columns: 1fr }`.

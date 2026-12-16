@@ -32,4 +32,5 @@ When a default-template assumption fails, search the SDK's own `generic.xaml` in
 - **A flyout is part of the main window's tree while it is open**, so `List-Names` after `Invoke-El` on its button shows its text blocks. Read a TextBlock's text through its `Name`; a multi-line text comes back as one string, so split it on newlines before matching a line.
 - **A ContentDialog from an action (an add to the cart) blocks the next click until its OK button is invoked**: `Invoke-El (Find-Name 'OK')`, then read the page again. In Uno the dialog is not a `Window: <title>` element, so search by the text of its message.
 - **A NavigationView item's name carries a count appended to its content** (`Shopping Cart (2)`): list the `ListItem` names again after each action; the menu is part of the main window.
+- **The NavigationView search box:** find it by its name, take the `Edit` inside it and call `ValuePattern.SetValue` (to clear it, `SetValue('')` directly: the harness `Set-Text` refuses an empty string). The entries left are the `ListItem`s whose `IsOffscreen` is false.
 - **Do not rely on `SendKeys` to leave a box**: `SetFocus` on a button, or the RangeValue route above.

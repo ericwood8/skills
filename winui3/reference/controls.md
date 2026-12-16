@@ -18,6 +18,8 @@ Read this when: you use or fix a specific control (ComboBox, ListView, NumberBox
 - **A disabled `MenuFlyoutItem` ignores `Foreground`**: its `Disabled` visual state sets the color from `MenuFlyoutItemForegroundDisabled`. Override that key on the item's own `Resources`: `item.Resources["MenuFlyoutItemForegroundDisabled"] = brush;`. Same pattern for any disabled-state color.
 - **Pagination bar `ComboBox` in a `UserControl`:** set `ItemsSource` and `SelectedItem` in the constructor after `InitializeComponent()` (not `x:Bind`); update `SelectedItem` from the dependency property's changed callback; `SelectionChanged` also fires for programmatic selection, so raise the page-size event only when the size differs from the property.
 
+- **A search box for the menu:** `<NavigationView.AutoSuggestBox><AutoSuggestBox x:Name="MenuSearch" QueryIcon="Find" AutomationProperties.Name="Search menu" TextChanged="..."/></NavigationView.AutoSuggestBox>` (Uno Platform supports it too). Filter by setting each `NavigationViewItem.Visibility`, keep an item whose child matches, and filter again after the menu is rebuilt.
+
 ## Input controls that stop bad data (rules in the ui-conventions skill)
 
 - **True/false:** `CheckBox` with `IsChecked="{x:Bind IsChecked, Mode=TwoWay}"` on a `bool` property that reads and writes the stored string.
