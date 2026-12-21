@@ -70,6 +70,19 @@ description: Use when connecting to, querying, or troubleshooting a SQL Server d
 - To see the SQL EF sends, see "Seeing the SQL EF sends" in the `efcore-aspnet-review` skill.
 - Building a page endpoint, a duplicate-row guard or a test provider swap is EF Core and ASP.NET work, not SQL Server work: see the `efcore-aspnet-review` skill.
 
+## Idempotent migration scripts that change existing tables
+
+Found while growing one creation script over a live database (renames, a text column replaced by a key, a column widened). Prove the result with `python C:\Github\tools\sql_script_check.py --server HOST --script X.sql --compare LIVEDB`: it builds a throwaway database, runs the script twice and diffs columns, constraint names and index names against the live one.
+
+- **A batch compiles before it runs.** A statement that names a column the batch itself adds or drops fails with "Invalid column name" even inside an `IF`. Put such statements in `EXEC sp_executesql N'...'`, and end the batch with `GO` before anything that needs the change.
+- **`ALTER COLUMN ... NOT NULL` fails (Msg 5074) while an index or foreign key uses the column.** Drop them first (find them in `sys.foreign_key_columns` and `sys.index_columns` with `COLUMNPROPERTY(..., 'ColumnId')`), alter, and let the guarded `CREATE INDEX` / `ADD CONSTRAINT` statements later in the script make them again. The same goes for widening a column inside a unique constraint: drop the constraint, alter, add it back.
+- **A function used by a default constraint cannot be altered**: create it only when `OBJECT_ID` is null.
+- **Renaming a family of objects** (every table, column, constraint and index whose name holds a word): build the `sp_rename` calls with `STRING_AGG` over `sys.tables`, `sys.columns`, `sys.objects` (types PK, UQ, F, C, D) and `sys.indexes`, in that order and `EXEC` each batch; each step finds only old names, so a rerun does nothing. `sp_rename` prints a "Caution" line per object: expect noise. `REPLACE` follows the collation, so a replace meant to keep case needs `COLLATE Latin1_General_CS_AS`.
+- **Seed rows are inserted only when missing**, so a changed seed caption never reaches an existing row: add an `UPDATE` for it to the migration.
+- **`sqlcmd` reads the file in the ANSI code page unless told otherwise** (and `-f 65001` is not accepted by every build): keep the script ASCII and write accented text as `N'M' + NCHAR(233) + N'xico'`.
+- **A catalog query that unions names from different catalog views can fail with a collation conflict** (`TYPE_NAME` against `sys.objects.name`): `COLLATE DATABASE_DEFAULT` on every piece.
+- **A column that moves to a table created later**: move the table creation and its seed rows earlier in the script, not the reverse, so a fresh build never creates a column only to drop it.
+
 ## How this was verified
 
 Tested on this machine. The evidence, the versions used and the items **not re-run** are in [reference/verification.md](reference/verification.md): read it before saying a claim here was tested, and treat anything listed there as not re-run as unverified.

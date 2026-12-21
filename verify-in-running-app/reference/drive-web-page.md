@@ -35,3 +35,6 @@ Playwright drives the Uno WebAssembly head through its accessibility ("semantics
 - A deleted row's element lingers after the grid is empty: prove a delete with the paging bar's "Nothing found.", not with the row's absence.
 - `main` tags are `[role="main"]` here.
 - When a CI walk fails but the local one passes, run the same command as the workflow (`Test-FrontEndPages.py --stack uno --build-cli`, and again with `--schema owner_scoped`) from a clean checkout state; the owner-scoped schema has no tenant table.
+
+- **A walk that passes locally and fails only in CI is a fixed pause that is too short.** After a Save the API call, the dialog closing and the grid being read again take longer on a shared runner. Poll for what the step produces (the row in the API, the dialog gone, the row in the grid) with an `until(condition, seconds)` helper instead of `wait_for_timeout`, and give a focus on a grid row 30 s, not Playwright's 5 s. The Angular and Uno walks of `Test-FrontEndPages.py` are fixed this way.
+- **The browser pane's `form_input` sets React-controlled boxes and selects reliably by `ref`.** Setting `value` through the native setter in `javascript_tool` threw "Illegal invocation" on some elements; use `form_input` (several in one `browser_batch`) and keep `javascript_tool` for reading the DOM.
