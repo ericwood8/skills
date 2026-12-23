@@ -66,6 +66,7 @@ Fixes that leave the database alone: an enum view of an id becomes `[NotMapped] 
 | `bool success = await repo.AddAsync(x); if (success) Created else NoContent` where `AddAsync` always returns true | Remove the dead branch (keep the check only where the repo returns false, such as a duplicate-name check) | The `NoContent` branch can never run |
 | A delete helper calling `.Result` | `await` it | It blocks a request thread: with 180 concurrent requests that each wait 200 ms, `.Result` took 4,174 ms and `await` 230 ms (16 pool threads) |
 | `GetAllOrderByDescending(Expression<Func<T, DateTime>>)` on a nullable date | Use it only with a non-nullable `DateTime` | It accepts only a non-nullable `DateTime` |
+| `app.MapPost("/x", (HttpContext http) => UploadAsync(http))` where `UploadAsync` returns `Task<IResult>` | `async (HttpContext http) => { return await UploadAsync(http); }` | A lambda whose only parameter is `HttpContext` that returns a `Task` binds as a `RequestDelegate`: the `IResult` is dropped and the client gets 200 with an empty body. Found by reading the response body of a file upload, not by the build |
 
 ## Concurrency, test setup and logging
 

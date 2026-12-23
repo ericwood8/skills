@@ -16,6 +16,9 @@ Each table row is a mistake that was made: what was written, what to write, and 
 | A nullable `<input type="date">` with no way to empty it | A **Clear** button beside it that sets the property to `undefined`; bind `value={row.x ?? ''}` and `onChange` to `event.target.value \|\| undefined` | The native clear is easy to miss. JSON drops `undefined`, so the API stores NULL. Verified by reading the row back from the database |
 | A decimal or percentage input with only `step` | Add `min`/`max` as well (a percentage 0-100; `decimal(5,2)` +-999.99) | `step` does not bound the value |
 | Boolean checkboxes and labels in a tab panel that sit on one line | `form, [role='tabpanel'] { display: flex; flex-direction: column; }` and restore `[role='tabpanel'][hidden] { display: none; }` | `display: flex` overrides the `hidden` attribute, so the second rule is needed once the first is added |
+| `{selectedRow.id && <Child />}` | `{!!selectedRow.id && <Child />}` | An id of `0` (a new row) is rendered as a literal "0" on the page |
+| A custom checkbox style `input[type='checkbox'] { ... }` that a later rule seems to ignore | Check the specificity of the rule that sets the size: `form input[type='checkbox'] { width: 18px }` beats `.switch`. Write `form input.switch[type='checkbox']` for the size and keep the colour rules at lower specificity | A switch rendered 18x18, then lost its checked colour after a "fix" raised the specificity of everything |
+| A form field for the address of a row whose foreign key is composite, `(CustomerId, ShipToAddressId) -> Address(CustomerId, Id)` | Treat the column that references the parent's own key as a single-column lookup | A generator that only reads single-column keys leaves a bare number box; the database still rejects an address of another customer |
 
 ## Pages
 
